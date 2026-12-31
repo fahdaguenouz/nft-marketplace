@@ -129,14 +129,14 @@ npm run samples
 ```
 
 This script:
-- Mints **7 Sample NFTs** (tokens #0–#6) from `SampleNFT`.
+- Mints **26 Sample NFTs** (tokens #0–#25) from `SampleNFT`.
 - Lists NFT #0 for **direct sale** at 1 ETH.
 - Lists NFT #1 for **direct sale** at 2 ETH.
 - Puts NFT #2 on **auction** with a 0.5 ETH minimum bid.
 - Puts NFT #3 on **auction** with a 0.1 ETH minimum bid.
 - Keeps NFTs #4, #5 in your wallet (unlisted — viewable but not for sale).
 - Saves NFTs #0–#5 to `server/db.json` so they appear in the Explore page.
-- **NFT #6 is minted on-chain but intentionally left out of the database** — use the Submit page to add it manually (see below).
+- **NFTs #6–#25 are minted on-chain but intentionally left out of the database** — use the Submit page to add them manually (see below). Token #6 is the recommended test case.
 
 ---
 

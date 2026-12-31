@@ -226,6 +226,21 @@ function NFTPage() {
           </div>
         )}
 
+        {transfers.length > 0 && (
+          <div className="glass-panel mt-4" style={{ background: 'rgba(0,0,0,0.3)' }}>
+            <h3 style={{ marginBottom: '12px' }}>Transfer History</h3>
+            <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
+              {transfers.map((t, idx) => (
+                <div key={idx} style={{ padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.1)', fontSize: '0.85rem' }}>
+                  <div><span className="text-muted">From:</span> <span style={{ fontFamily: 'monospace' }}>{t.from.substring(0, 10)}...{t.from.substring(36)}</span></div>
+                  <div><span className="text-muted">To:</span> <span style={{ fontFamily: 'monospace' }}>{t.to.substring(0, 10)}...{t.to.substring(36)}</span></div>
+                  <div className="text-muted" style={{ fontSize: '0.8rem' }}>{t.date}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {isOwner && !nft.salePrice && !nft.auctionData && (
           <div className="glass-panel mt-4" style={{ background: 'rgba(188, 19, 254, 0.1)' }}>
             <h3>Owner Actions</h3>
