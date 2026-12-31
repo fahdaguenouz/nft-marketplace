@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEONEXUS — How Blockchain & NFTs Work</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --primary: #00e5ff;
+    --secondary: #b44aff;
+    --accent: #ff6bda;
+    --green: #00e676;
+    --orange: #ffab40;
+    --red: #ff5252;
+    --bg: #06070a;
+    --surface: #0c0d12;
+    --elevated: #12131a;
+    --panel: rgba(14,15,22,0.8);
+    --text: #eaeaf0;
+    --text2: #9496a8;
+    --text3: #5d5f72;
+    --border: rgba(255,255,255,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(180,74,255,0.12), transparent 70%);
+    top: -100px; left: -100px;
+    border-radius: 50%;
+    filter: blur(120px);
+    z-index: -1;
+    animation: drift 25s ease-in-out infinite;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,229,255,0.1), transparent 70%);
+    bottom: -100px; right: -100px;
+    border-radius: 50%;
+    filter: blur(120px);
+    z-index: -1;
+    animation: drift 25s ease-in-out infinite reverse;
+  }
+  @keyframes drift {
+    0%,100% { transform: translate(0,0); }
+    50% { transform: translate(80px,60px); }
+  }
+
+  /* ── Navigation ── */
+  .toc {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(6,7,10,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 24px;
+    overflow-x: auto;
+  }
+  .toc a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .toc a:hover, .toc a.active {
+    color: #fff;
+    background: rgba(255,255,255,0.06);
+  }
+  .toc-logo {
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-right: 16px;
+    flex-shrink: 0;
+  }
+
+  /* ── Sections ── */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 100px 24px 60px;
+  }
+  .section:first-of-type { padding-top: 120px; }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--secondary);
+    margin-bottom: 8px;
+  }
+  .section h2 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 12px;
+    line-height: 1.15;
+  }
+  .section .subtitle {
+    font-size: 1.1rem;
+    color: var(--text2);
+    max-width: 640px;
+    margin-bottom: 40px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    backdrop-filter: blur(12px);
+  }
+  .card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .card p, .card li {
+    color: var(--text2);
+    font-size: 0.95rem;
+  }
+
+  /* ── Grid layouts ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .section h2 { font-size: 1.8rem; }
+  }
+
+  /* ── Blockchain visualization ── */
+  .chain-container {
+    display: flex;
+    gap: 0;
+    align-items: center;
+    overflow-x: auto;
+    padding: 30px 0;
+    position: relative;
+  }
+  .block {
+    flex-shrink: 0;
+    width: 180px;
+    background: var(--elevated);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    transition: all 0.4s;
+    cursor: default;
+  }
+  .block:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 30px rgba(0,229,255,0.15);
+    transform: translateY(-4px);
+  }
+  .block-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .block-hash {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text3);
+    word-break: break-all;
+    margin-bottom: 8px;
+  }
+  .block-txs {
+    font-size: 0.8rem;
+    color: var(--text2);
+  }
+  .chain-link {
+    flex-shrink: 0;
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    position: relative;
+  }
+  .chain-link::after {
+    content: '';
+    position: absolute;
+    right: -4px; top: -4px;
+    width: 10px; height: 10px;
+    border-right: 2px solid var(--primary);
+    border-top: 2px solid var(--primary);
+    transform: rotate(45deg);
+  }
+
+  /* ── Flow diagrams ── */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px 0;
+  }
+  .flow-step {
+    text-align: center;
+    padding: 18px 20px;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    min-width: 140px;
+    max-width: 200px;
+    transition: all 0.3s;
+  }
+  .flow-step:hover {
+    border-color: var(--secondary);
+    transform: translateY(-3px);
+  }
+  .flow-step .step-icon {
+    font-size: 1.8rem;
+    margin-bottom: 6px;
+  }
+  .flow-step .step-title {
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+  }
+  .flow-step .step-desc {
+    font-size: 0.75rem;
+    color: var(--text3);
+  }
+  .flow-arrow {
+    color: var(--primary);
+    font-size: 1.4rem;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  /* ── Bar chart ── */
+  .chart-container {
+    padding: 20px 0;
+  }
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    height: 220px;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar {
+    width: 100%;
+    max-width: 60px;
+    border-radius: 6px 6px 0 0;
+    position: relative;
+    transition: height 1.5s cubic-bezier(0.16,1,0.3,1);
+    cursor: default;
+  }
+  .bar:hover { filter: brightness(1.3); }
+  .bar .bar-val {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .bar-label {
+    font-size: 0.72rem;
+    color: var(--text3);
+    text-align: center;
+    font-weight: 600;
+  }
+
+  /* ── Donut chart ── */
+  .donut-container {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 20px 0;
+  }
+  .donut-svg {
+    width: 200px;
+    height: 200px;
+    transform: rotate(-90deg);
+  }
+  .donut-svg circle {
+    fill: none;
+    stroke-width: 28;
+    transition: stroke-dasharray 1.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ── Comparison table ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+  }
+  .compare-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table td {
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table tr:hover td {
+    background: rgba(255,255,255,0.02);
+  }
+
+  /* ── Tags ── */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .tag-cyan { background: rgba(0,229,255,0.15); color: var(--primary); }
+  .tag-purple { background: rgba(180,74,255,0.15); color: var(--secondary); }
+  .tag-green { background: rgba(0,230,118,0.15); color: var(--green); }
+  .tag-orange { background: rgba(255,171,64,0.15); color: var(--orange); }
+
+  /* ── Code block ── */
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text2);
+    overflow-x: auto;
+    line-height: 1.8;
+  }
+  .code-block .kw { color: var(--secondary); }
+  .code-block .fn { color: var(--primary); }
+  .code-block .str { color: var(--green); }
+  .code-block .cm { color: var(--text3); }
+  .code-block .num { color: var(--orange); }
+
+  /* ── Animated counter ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 30px 0;
+  }
+  @media (max-width: 768px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+  .stat-card {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text3);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* ── Timeline ── */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 14px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--primary), var(--secondary), var(--accent));
+    border-radius: 2px;
+  }
+  .tl-item {
+    position: relative;
+    padding: 0 0 32px 24px;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -33px; top: 6px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 3px solid var(--bg);
+    z-index: 1;
+  }
+  .tl-item:nth-child(2)::before { background: var(--secondary); }
+  .tl-item:nth-child(3)::before { background: var(--accent); }
+  .tl-item:nth-child(4)::before { background: var(--green); }
+  .tl-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+  .tl-desc {
+    font-size: 0.9rem;
+    color: var(--text2);
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 160px 24px 80px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .hero h1 {
+    font-size: 3.2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    font-size: 1.15rem;
+    color: var(--text2);
+    max-width: 540px;
+    margin: 0 auto;
+  }
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 2.2rem; }
+    .hero { padding-top: 100px; }
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--text3);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── Animate on scroll ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════ NAV ═══════ -->
+<nav class="toc">
+  <span class="toc-logo">NEONEXUS</span>
+  <a href="#blockchain">Blockchain</a>
+  <a href="#nfts">NFTs</a>
+  <a href="#minting">Minting</a>
+  <a href="#smart-contracts">Smart Contracts</a>
+  <a href="#marketplace">Marketplace</a>
+  <a href="#architecture">Architecture</a>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<div class="hero">
+  <h1>How Blockchain & NFTs Work</h1>
+  <p>An interactive visual guide to the technology behind NEONEXUS — from blocks and hashes to minting, buying, and auctioning NFTs.</p>
+</div>
+
+<!-- ═══════ 1. BLOCKCHAIN ═══════ -->
+<section class="section" id="blockchain">
+  <div class="section-label reveal">01 — Foundation</div>
+  <h2 class="reveal">What Is a Blockchain?</h2>
+  <p class="subtitle reveal">A blockchain is a chain of blocks — each block contains transactions and a reference to the previous block, making it tamper-proof.</p>
+
+  <div class="chain-container reveal">
+    <div class="block" id="block-0">
+      <div class="block-num">Block #0 (Genesis)</div>
+      <div class="block-hash">Hash: 0x0000...0000</div>
+      <div class="block-txs">0 transactions</div>
+    </div>
+    <div class="chain-link"></div>
+    <div class="block" id="block-1">
+      <div class="block-num">Block #1</div>
+      <div class="block-hash">Prev: 0x0000...0000</div>
+      <div class="block-txs">3 transactions</div>
+    </div>
+    <div class="chain-link"></div>
+    <div class="block" id="block-2">
+      <div class="block-num">Block #2</div>
+      <div class="block-hash">Prev: 0xa3f8...c1d2</div>
+      <div class="block-txs">5 transactions</div>
+    </div>
+    <div class="chain-link"></div>
+    <div class="block" id="block-3">
+      <div class="block-num">Block #3</div>
+      <div class="block-hash">Prev: 0x7b2e...f4a9</div>
+      <div class="block-txs">2 transactions</div>
+    </div>
+    <div class="chain-link"></div>
+    <div class="block" style="border-color: var(--green); border-style: dashed;">
+      <div class="block-num" style="color: var(--green);">Block #4 (Pending)</div>
+      <div class="block-hash">Prev: 0xd91c...8e37</div>
+      <div class="block-txs">1 transaction...</div>
+    </div>
+  </div>
+
+  <div class="grid-3 reveal" style="margin-top: 30px;">
+    <div class="card">
+      <h3>Decentralized</h3>
+      <p>No single authority controls the network. Thousands of nodes worldwide each hold a copy of the entire chain.</p>
+    </div>
+    <div class="card">
+      <h3>Immutable</h3>
+      <p>Once a block is confirmed, it cannot be altered. Each block's hash depends on the previous one — changing one breaks the entire chain.</p>
+    </div>
+    <div class="card">
+      <h3>Transparent</h3>
+      <p>Every transaction is publicly visible and verifiable. Anyone can audit the entire history of the blockchain.</p>
+    </div>
+  </div>
+
+  <!-- Ethereum stats -->
+  <div class="stats-row reveal">
+    <div class="stat-card">
+      <div class="stat-num" data-target="21500" data-suffix="+">0</div>
+      <div class="stat-label">Nodes Worldwide</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="1200000" data-suffix="+">0</div>
+      <div class="stat-label">Daily Transactions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="12" data-suffix="s">0</div>
+      <div class="stat-label">Block Time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="100" data-suffix="M+">0</div>
+      <div class="stat-label">Unique Addresses</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 2. NFTs ═══════ -->
+<section class="section" id="nfts">
+  <div class="section-label reveal">02 — Digital Ownership</div>
+  <h2 class="reveal">What Are NFTs?</h2>
+  <p class="subtitle reveal">Non-Fungible Tokens are unique digital assets on the blockchain. Unlike currencies (fungible), each NFT is one-of-a-kind and proves ownership of a specific item.</p>
+
+  <div class="grid-2 reveal">
+    <div class="card">
+      <h3>Fungible vs Non-Fungible</h3>
+      <table class="compare-table">
+        <tr>
+          <th>Property</th>
+          <th>Fungible (ETH, USD)</th>
+          <th>Non-Fungible (NFT)</th>
+        </tr>
+        <tr>
+          <td>Interchangeable</td>
+          <td><span class="tag tag-green">Yes</span></td>
+          <td><span class="tag tag-orange">No</span></td>
+        </tr>
+        <tr>
+          <td>Divisible</td>
+          <td><span class="tag tag-green">Yes</span></td>
+          <td><span class="tag tag-orange">No</span></td>
+        </tr>
+        <tr>
+          <td>Unique ID</td>
+          <td><span class="tag tag-orange">No</span></td>
+          <td><span class="tag tag-green">Yes</span></td>
+        </tr>
+        <tr>
+          <td>Provenance</td>
+          <td>Pooled supply</td>
+          <td>Individual history</td>
+        </tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>ERC-721 Standard</h3>
+      <p style="margin-bottom: 14px;">The technical standard that defines how NFTs work on Ethereum. Each token has:</p>
+      <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px;">
+        <li><span class="tag tag-cyan">tokenId</span> A unique number identifying this specific NFT</li>
+        <li><span class="tag tag-purple">ownerOf</span> The wallet address that currently owns it</li>
+        <li><span class="tag tag-green">tokenURI</span> A link to the NFT's metadata (name, image, description)</li>
+        <li><span class="tag tag-orange">transferFrom</span> Moves ownership from one address to another</li>
+        <li><span class="tag tag-cyan">approve</span> Grants another address permission to transfer the token</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- NFT types donut -->
+  <h3 class="reveal" style="margin-top: 40px; margin-bottom: 10px;">NFT Market by Category (2024)</h3>
+  <div class="donut-container reveal">
+    <svg class="donut-svg" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="70" stroke="var(--primary)" stroke-dasharray="0 440" data-target="154" />
+      <circle cx="100" cy="100" r="70" stroke="var(--secondary)" stroke-dasharray="0 440" data-target="110" data-offset="154" />
+      <circle cx="100" cy="100" r="70" stroke="var(--accent)" stroke-dasharray="0 440" data-target="66" data-offset="264" />
+      <circle cx="100" cy="100" r="70" stroke="var(--green)" stroke-dasharray="0 440" data-target="55" data-offset="330" />
+      <circle cx="100" cy="100" r="70" stroke="var(--orange)" stroke-dasharray="0 440" data-target="55" data-offset="385" />
+    </svg>
+    <div class="donut-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--primary)"></div> PFPs & Collectibles — 35%</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--secondary)"></div> Art — 25%</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Gaming — 15%</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Virtual Land — 12.5%</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> Utility & Passes — 12.5%</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 3. MINTING ═══════ -->
+<section class="section" id="minting">
+  <div class="section-label reveal">03 — Creation</div>
+  <h2 class="reveal">How Minting Works</h2>
+  <p class="subtitle reveal">Minting is the process of creating a new NFT on the blockchain. It's like pressing a coin — once minted, the token exists permanently on-chain.</p>
+
+  <div class="flow reveal">
+    <div class="flow-step">
+      <div class="step-icon">🎨</div>
+      <div class="step-title">Create Artwork</div>
+      <div class="step-desc">Design the digital asset (image, music, 3D model)</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-icon">📦</div>
+      <div class="step-title">Build Metadata</div>
+      <div class="step-desc">Name, description, image URL in JSON format</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-icon">📝</div>
+      <div class="step-title">Call mint()</div>
+      <div class="step-desc">Smart contract assigns a unique tokenId</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-icon">⛓️</div>
+      <div class="step-title">On-Chain</div>
+      <div class="step-desc">Transaction confirmed, NFT exists forever</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step" style="border-color: var(--green);">
+      <div class="step-icon">✅</div>
+      <div class="step-title">Owned!</div>
+      <div class="step-desc">Creator's wallet is the first owner</div>
+    </div>
+  </div>
+
+  <div class="grid-2 reveal" style="margin-top: 30px;">
+    <div class="card">
+      <h3>Metadata Structure</h3>
+      <div class="code-block">
+{
+  <span class="str">"name"</span>: <span class="str">"Sample Masterpiece #1"</span>,
+  <span class="str">"description"</span>: <span class="str">"A digital artwork"</span>,
+  <span class="str">"image"</span>: <span class="str">"/imgs/cat.jpeg"</span>
+}
+      </div>
+      <p style="margin-top: 12px;">This JSON is encoded as a base64 data URI and stored in the token's <code style="color:var(--primary);">tokenURI</code>.</p>
+    </div>
+    <div class="card">
+      <h3>What Happens On-Chain</h3>
+      <div class="code-block">
+<span class="kw">function</span> <span class="fn">mint</span>(address to, string uri) {
+  <span class="cm">// Auto-increment token ID</span>
+  uint256 tokenId = _nextTokenId++;
+
+  <span class="cm">// Create the token</span>
+  <span class="fn">_safeMint</span>(to, tokenId);
+
+  <span class="cm">// Attach metadata</span>
+  <span class="fn">_setTokenURI</span>(tokenId, uri);
+}
+      </div>
+    </div>
+  </div>
+
+  <!-- Gas cost chart -->
+  <h3 class="reveal" style="margin-top: 40px; margin-bottom: 10px;">Typical Gas Costs by Operation</h3>
+  <div class="chart-container reveal">
+    <div class="bar-chart" id="gas-chart">
+      <div class="bar-col">
+        <div class="bar" style="height:0%;background:var(--primary);" data-height="85"><div class="bar-val">~150k</div></div>
+        <div class="bar-label">Mint NFT</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar" style="height:0%;background:var(--secondary);" data-height="45"><div class="bar-val">~80k</div></div>
+        <div class="bar-label">Transfer</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar" style="height:0%;background:var(--accent);" data-height="30"><div class="bar-val">~50k</div></div>
+        <div class="bar-label">Approve</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar" style="height:0%;background:var(--green);" data-height="55"><div class="bar-val">~95k</div></div>
+        <div class="bar-label">List for Sale</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar" style="height:0%;background:var(--orange);" data-height="70"><div class="bar-val">~120k</div></div>
+        <div class="bar-label">Buy NFT</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar" style="height:0%;background:var(--red);" data-height="95"><div class="bar-val">~170k</div></div>
+        <div class="bar-label">Create Auction</div>
+      </div>
+    </div>
+    <p style="font-size:0.75rem;color:var(--text3);margin-top:8px;text-align:center;">Gas units (approximate) — actual cost = gas units × gas price</p>
+  </div>
+</section>
+
+<!-- ═══════ 4. SMART CONTRACTS ═══════ -->
+<section class="section" id="smart-contracts">
+  <div class="section-label reveal">04 — Logic</div>
+  <h2 class="reveal">Smart Contracts</h2>
+  <p class="subtitle reveal">Smart contracts are self-executing programs on the blockchain. Once deployed, they run exactly as coded — no one can change them, not even the creator.</p>
+
+  <div class="grid-2 reveal">
+    <div class="card">
+      <h3>SampleNFT.sol <span class="tag tag-cyan">ERC-721</span></h3>
+      <p style="margin-bottom: 14px;">The NFT contract — creates and manages the tokens themselves.</p>
+      <div class="code-block">
+<span class="kw">contract</span> <span class="fn">SampleNFT</span> <span class="kw">is</span> ERC721URIStorage {
+  <span class="cm">// Each call increments the ID</span>
+  uint256 <span class="kw">private</span> _nextTokenId;
+
+  <span class="cm">// Mint a new unique token</span>
+  <span class="kw">function</span> <span class="fn">mint</span>(address to, string uri)
+    <span class="kw">public</span> {
+      uint256 tokenId = _nextTokenId++;
+      <span class="fn">_safeMint</span>(to, tokenId);
+      <span class="fn">_setTokenURI</span>(tokenId, uri);
+  }
+}
+      </div>
+    </div>
+    <div class="card">
+      <h3>NFTMarketplace.sol <span class="tag tag-purple">Trading</span></h3>
+      <p style="margin-bottom: 14px;">The marketplace contract — handles listings, sales, auctions, and bids.</p>
+      <div class="code-block">
+<span class="cm">// Key functions:</span>
+<span class="fn">listNFT</span>(contract, tokenId, price)
+  <span class="cm">→ Put an NFT up for direct sale</span>
+
+<span class="fn">buyNFT</span>(contract, tokenId)
+  <span class="cm">→ Buy it (send ETH with the call)</span>
+
+<span class="fn">createAuction</span>(contract, id, min, dur)
+  <span class="cm">→ Start a timed auction</span>
+
+<span class="fn">bid</span>(contract, tokenId)
+  <span class="cm">→ Place a bid (must beat current)</span>
+
+<span class="fn">endAuction</span>(contract, tokenId)
+  <span class="cm">→ Settle when time is up</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top: 20px;">
+    <h3>Contract Interaction Flow</h3>
+    <div class="flow" style="padding: 10px 0;">
+      <div class="flow-step" style="border-color:var(--primary);">
+        <div class="step-icon">👤</div>
+        <div class="step-title">User</div>
+        <div class="step-desc">Signs transaction in MetaMask</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--secondary);">
+        <div class="step-icon">🌐</div>
+        <div class="step-title">Frontend</div>
+        <div class="step-desc">ethers.js builds the tx</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--accent);">
+        <div class="step-icon">📡</div>
+        <div class="step-title">RPC Node</div>
+        <div class="step-desc">Broadcasts to network</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--green);">
+        <div class="step-icon">📜</div>
+        <div class="step-title">Smart Contract</div>
+        <div class="step-desc">Executes logic on-chain</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--orange);">
+        <div class="step-icon">⛏️</div>
+        <div class="step-title">Block</div>
+        <div class="step-desc">Tx included in next block</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 5. MARKETPLACE FLOW ═══════ -->
+<section class="section" id="marketplace">
+  <div class="section-label reveal">05 — Trading</div>
+  <h2 class="reveal">The NEONEXUS Marketplace</h2>
+  <p class="subtitle reveal">Two ways to trade NFTs on NEONEXUS — direct sales at a fixed price, or timed auctions where the highest bidder wins.</p>
+
+  <div class="grid-2 reveal">
+    <div class="card">
+      <h3>Direct Sale Flow</h3>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-title">1. Approve</div>
+          <div class="tl-desc">Owner grants the marketplace contract permission to transfer the NFT.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-title">2. List</div>
+          <div class="tl-desc">Owner calls <code style="color:var(--primary)">listNFT()</code> with a price in ETH. The NFT stays in the owner's wallet.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-title">3. Buy</div>
+          <div class="tl-desc">Buyer calls <code style="color:var(--primary)">buyNFT()</code> and sends ETH. The contract transfers the NFT and pays the seller.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-title">4. Done</div>
+          <div class="tl-desc">Buyer is the new owner. The listing is removed. Everything happened atomically.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Auction Flow</h3>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-title">1. Create Auction</div>
+          <div class="tl-desc">Owner sets a minimum price and duration. The NFT is transferred to the contract for safekeeping.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-title">2. Place Bids</div>
+          <div class="tl-desc">Anyone can bid. Each bid must be higher than the last. Previous bidder's ETH goes to pending returns.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-title">3. Auction Ends</div>
+          <div class="tl-desc">When the timer expires, anyone calls <code style="color:var(--primary)">endAuction()</code>. The NFT goes to the highest bidder.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-title">4. Withdraw</div>
+          <div class="tl-desc">Seller withdraws their ETH. Outbid bidders can withdraw their refunds at any time.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison -->
+  <div class="card reveal" style="margin-top: 20px;">
+    <h3>Direct Sale vs Auction</h3>
+    <table class="compare-table">
+      <tr>
+        <th>Feature</th>
+        <th>Direct Sale</th>
+        <th>Auction</th>
+      </tr>
+      <tr>
+        <td>Price</td>
+        <td>Fixed by seller</td>
+        <td>Determined by bidders</td>
+      </tr>
+      <tr>
+        <td>Time limit</td>
+        <td>None — first buyer wins</td>
+        <td>Set by seller (hours/days)</td>
+      </tr>
+      <tr>
+        <td>NFT custody</td>
+        <td>Stays in seller's wallet</td>
+        <td>Held by marketplace contract</td>
+      </tr>
+      <tr>
+        <td>Settlement</td>
+        <td>Instant — one transaction</td>
+        <td>Requires calling endAuction()</td>
+      </tr>
+      <tr>
+        <td>Price discovery</td>
+        <td>Seller decides</td>
+        <td>Market decides</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════ 6. ARCHITECTURE ═══════ -->
+<section class="section" id="architecture">
+  <div class="section-label reveal">06 — System Design</div>
+  <h2 class="reveal">NEONEXUS Architecture</h2>
+  <p class="subtitle reveal">A hybrid architecture combining the security of blockchain with the speed of a traditional backend.</p>
+
+  <div class="flow reveal">
+    <div class="flow-step" style="border-color:var(--primary);min-width:180px;">
+      <div class="step-icon">🖥️</div>
+      <div class="step-title">React Frontend</div>
+      <div class="step-desc">Renders UI, connects wallet, calls contracts via ethers.js</div>
+    </div>
+    <div class="flow-arrow">↔</div>
+    <div class="flow-step" style="border-color:var(--secondary);min-width:180px;">
+      <div class="step-icon">🗄️</div>
+      <div class="step-title">Express API</div>
+      <div class="step-desc">Serves NFT index from db.json (which tokens to display)</div>
+    </div>
+    <div class="flow-arrow">↔</div>
+    <div class="flow-step" style="border-color:var(--green);min-width:180px;">
+      <div class="step-icon">⛓️</div>
+      <div class="step-title">Smart Contracts</div>
+      <div class="step-desc">Source of truth: ownership, prices, auctions, transfers</div>
+    </div>
+  </div>
+
+  <div class="grid-3 reveal" style="margin-top: 30px;">
+    <div class="card">
+      <h3>Frontend <span class="tag tag-cyan">React + Vite</span></h3>
+      <ul style="list-style:none;color:var(--text2);font-size:0.9rem;display:flex;flex-direction:column;gap:6px;">
+        <li>• Reads NFT index from API</li>
+        <li>• Queries blockchain for live data</li>
+        <li>• Submits transactions via MetaMask</li>
+        <li>• Renders images from tokenURI</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Backend <span class="tag tag-purple">Express.js</span></h3>
+      <ul style="list-style:none;color:var(--text2);font-size:0.9rem;display:flex;flex-direction:column;gap:6px;">
+        <li>• Stores known contract addresses</li>
+        <li>• Indexes which NFTs to display</li>
+        <li>• Serves production frontend</li>
+        <li>• JSON file database (db.json)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Blockchain <span class="tag tag-green">Hardhat</span></h3>
+      <ul style="list-style:none;color:var(--text2);font-size:0.9rem;display:flex;flex-direction:column;gap:6px;">
+        <li>• ERC-721 token contract</li>
+        <li>• Marketplace contract</li>
+        <li>• Local dev network (port 8545)</li>
+        <li>• Deployment + seeding scripts</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top: 20px;">
+    <h3>Data Flow Example — Buying an NFT</h3>
+    <div class="flow" style="padding: 10px 0;">
+      <div class="flow-step"><div class="step-title">Click "Buy"</div><div class="step-desc">Frontend</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-title">Sign TX</div><div class="step-desc">MetaMask</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-title">buyNFT()</div><div class="step-desc">Smart Contract</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-title">Transfer NFT</div><div class="step-desc">On-Chain</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-title">Pay Seller</div><div class="step-desc">ETH moved</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--green);"><div class="step-title">UI Refresh</div><div class="step-desc">New owner shown</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<div class="footer">
+  NEONEXUS — Built with Solidity, Hardhat, React, and ethers.js
+</div>
+
+<!-- ═══════ SCRIPTS ═══════ -->
+<script>
+  // ── Scroll reveal ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        // Trigger animations inside revealed elements
+        animateBars(e.target);
+        animateCounters(e.target);
+        animateDonut(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ── Bar chart animation ──
+  function animateBars(container) {
+    const bars = container.querySelectorAll('.bar[data-height]');
+    bars.forEach(bar => {
+      if (bar.dataset.animated) return;
+      bar.dataset.animated = '1';
+      requestAnimationFrame(() => {
+        bar.style.height = bar.dataset.height + '%';
+      });
+    });
+  }
+
+  // ── Counter animation ──
+  function animateCounters(container) {
+    const counters = container.querySelectorAll('.stat-num[data-target]');
+    counters.forEach(el => {
+      if (el.dataset.animated) return;
+      el.dataset.animated = '1';
+      const target = parseInt(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1500;
+      const start = performance.now();
+
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(eased * target);
+        el.textContent = current.toLocaleString() + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    });
+  }
+
+  // ── Donut chart animation ──
+  function animateDonut(container) {
+    const circles = container.querySelectorAll('.donut-svg circle[data-target]');
+    circles.forEach(c => {
+      if (c.dataset.animated) return;
+      c.dataset.animated = '1';
+      const len = parseFloat(c.dataset.target);
+      const offset = parseFloat(c.dataset.offset || 0);
+      requestAnimationFrame(() => {
+        c.style.strokeDasharray = len + ' ' + (440 - len);
+        c.style.strokeDashoffset = -offset;
+      });
+    });
+  }
+
+  // ── Active nav link on scroll ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.toc a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 150) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+</body>
+</html>
